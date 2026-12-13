@@ -1,0 +1,60 @@
+# Garden Studio Upgreen
+
+> Configurador de jardim em vasos da Upgreen Garden, em Fortaleza, Ceará. O cliente escolhe de 1 a 5 vasos de concreto, combina plantas pela luz do ambiente, adiciona kit de plantio e instalação, vê tudo em 3D e fecha o pedido pelo WhatsApp.
+
+## Como funciona
+- Vasos: de 1 a 5 vasos de concreto, com modelo, tamanho, acabamento natural ou pintado, preço e prazo.
+- Plantas: filtradas pela luz do lugar (sol, meia-sombra ou sombra) e pelo tamanho do vaso. Também dá para comprar plantas avulsas.
+- Kit de plantio: drenagem, manta, substrato, adubo, acabamento superficial e manual. Tamanhos P, M, G e GG. Preço a definir pela Upgreen.
+- Instalação no local (opcional): 1 vaso R$ 300, 2 vasos R$ 550, 3 vasos R$ 600, 4 vasos R$ 750, 5 vasos R$ 900.
+- Resumo: total estimado, código para salvar e retomar o jardim e pedido pelo WhatsApp.
+
+## Contato
+- WhatsApp: (85) 98720-7339 (https://wa.me/5585987207339)
+- Instagram: https://www.instagram.com/upgreengarden/
+- Empresa: UP Green Comércio e Serviços de Paisagismo, CNPJ 54.583.072/0001-38, Fortaleza-CE
+- Envio: até 4 dias úteis após a confirmação do pedido (vasos pintados precisam de secagem)
+- Pagamento: Pix, cartão de crédito ou débito, combinado no atendimento
+
+## Vasos de concreto (medidas e preços do catálogo)
+- Vaso Oriental: PP 28 x 23 cm R$ 90 (UG013); P 37 x 37 cm R$ 130 (UG014); M 45 x 48 cm R$ 220 (UG015); G 54 x 60 cm R$ 360 (UG016)
+- Vaso Cone Moderno: P 32 x 50 cm R$ 190 (UG020); M 33 x 63 cm R$ 240 (UG021); G 40 x 70 cm R$ 340 (UG022)
+- Vaso Cone Oval: P 40 x 70 cm R$ 300 (UG026); M 40 x 80 cm R$ 340 (UG027); G 40 x 90 cm R$ 400 (UG028)
+- Vaso Cilindro: P 35 x 61 cm R$ 240 (UG017); M 40 x 70 cm R$ 325 (UG018); G 35 x 89 cm R$ 480 (UG019)
+- Vaso Cone Liso: P 36 x 45 cm R$ 150 (UG023); M 45 x 51 cm R$ 260 (UG024); G 50 x 80 cm R$ 450 (UG025)
+- Bacia Oriental: P 54 x 27 cm R$ 180 (UG010); M 70 x 32 cm R$ 260 (UG011); G 84 x 38 cm R$ 470 (UG012)
+- Bacia Lisa: 50 cm 50 x 23 cm R$ 124 (UG008); 94 cm 94 x 20 cm R$ 330 (UG009)
+- Jardineira Lisa 23 cm: 60 cm 60 x 23 x 30 cm R$ 154 (UG001); 80 cm 80 x 23 x 30 cm R$ 170 (UG002); 1 m 100 x 23 x 30 cm R$ 200 (UG003)
+- Jardineira Lisa 29 cm: 40 cm 40 x 29 x 30 cm R$ 98 (UG004); 60 cm 60 x 29 x 30 cm R$ 170 (UG005); 80 cm 80 x 29 x 30 cm R$ 186 (UG006); 1 m 100 x 29 x 30 cm R$ 216 (UG007)
+
+## Plantas (preços do catálogo)
+- Philodendron Paraíso Verde Variegado: R$ 80 (UG029)
+- Dracena Song of India: R$ 18 (UG030)
+- Sansevieria Black Jade: R$ 25 (UG031)
+- Aglaonema Pink: R$ 22 (UG032)
+- Bulbine de Natal: R$ 22 (UG033)
+- Philodendron Melancia: R$ 25 (UG034)
+- Aglaonema Pink Dalmatia: R$ 30 (UG035)
+- Mini Guaimbé: R$ 17 (UG036)
+- Aglaonema Pink Valentine: R$ 40 (UG037)
+- Singônio Amarelo: R$ 25 (UG038)
+- Costela-de-Adão: R$ 90 (UG039)
+- Singônio Confetti: R$ 30 (UG040)
+- Comigo-ninguém-pode: R$ 70 (UG041)
+- Aglaonema White: R$ 25 (UG042)
+- Jasmim Cachorinho: R$ 22 (UG043)
+- Clusia fluminensis: R$ 22 (UG044)
+- Singônio Mexicano: R$ 20 (UG045)
+- Mini Sansevieria Prateada: R$ 29 (UG046)
+- Aglaonema Siam Aurora: R$ 35 (UG047)
+- Aglaonema Rotundum: R$ 35 (UG048)
+- Aglaonema Silver: R$ 30 (UG049)
+- Philodendron Lemon Lime: R$ 17 (UG050)
+- Philodendron Rosa: R$ 60 (UG051)
+- Singônio Chocolate: R$ 25 (UG052)
+- Sansevieria Anã Amarela: R$ 20 (UG053)
+- Aglaonema Butterfly: R$ 35 (UG054)
+
+## Observações
+- Luz e porte indicados para cada planta, cores de pintura, estoque e conteúdo dos kits aparecem na página marcados como exemplo e aguardam os dados oficiais da Upgreen.
+- Preços e medidas de vasos e plantas são os do catálogo da Upgreen.

@@ -1,0 +1,514 @@
+{
+ "familias": [
+  {
+   "id": "vaso-oriental",
+   "nome": "Vaso Oriental",
+   "forma": "vaso-oriental",
+   "itens": [
+    {
+     "id": "UG013",
+     "tam": "PP",
+     "c": null,
+     "l": 28,
+     "a": 23,
+     "preco": 90
+    },
+    {
+     "id": "UG014",
+     "tam": "P",
+     "c": null,
+     "l": 37,
+     "a": 37,
+     "preco": 130
+    },
+    {
+     "id": "UG015",
+     "tam": "M",
+     "c": null,
+     "l": 45,
+     "a": 48,
+     "preco": 220
+    },
+    {
+     "id": "UG016",
+     "tam": "G",
+     "c": null,
+     "l": 54,
+     "a": 60,
+     "preco": 360
+    }
+   ],
+   "foto": "img/p/UG014.jpg"
+  },
+  {
+   "id": "cone-moderno",
+   "nome": "Vaso Cone Moderno",
+   "forma": "cone-moderno",
+   "itens": [
+    {
+     "id": "UG020",
+     "tam": "P",
+     "c": null,
+     "l": 32,
+     "a": 50,
+     "preco": 190
+    },
+    {
+     "id": "UG021",
+     "tam": "M",
+     "c": null,
+     "l": 33,
+     "a": 63,
+     "preco": 240
+    },
+    {
+     "id": "UG022",
+     "tam": "G",
+     "c": null,
+     "l": 40,
+     "a": 70,
+     "preco": 340
+    }
+   ],
+   "foto": "img/p/UG020.jpg"
+  },
+  {
+   "id": "cone-oval",
+   "nome": "Vaso Cone Oval",
+   "forma": "cone-oval",
+   "itens": [
+    {
+     "id": "UG026",
+     "tam": "P",
+     "c": null,
+     "l": 40,
+     "a": 70,
+     "preco": 300
+    },
+    {
+     "id": "UG027",
+     "tam": "M",
+     "c": null,
+     "l": 40,
+     "a": 80,
+     "preco": 340
+    },
+    {
+     "id": "UG028",
+     "tam": "G",
+     "c": null,
+     "l": 40,
+     "a": 90,
+     "preco": 400
+    }
+   ],
+   "foto": "img/p/UG026.jpg"
+  },
+  {
+   "id": "cilindro",
+   "nome": "Vaso Cilindro",
+   "forma": "cilindro",
+   "itens": [
+    {
+     "id": "UG017",
+     "tam": "P",
+     "c": null,
+     "l": 35,
+     "a": 61,
+     "preco": 240
+    },
+    {
+     "id": "UG018",
+     "tam": "M",
+     "c": null,
+     "l": 40,
+     "a": 70,
+     "preco": 325
+    },
+    {
+     "id": "UG019",
+     "tam": "G",
+     "c": null,
+     "l": 35,
+     "a": 89,
+     "preco": 480
+    }
+   ],
+   "foto": "img/p/UG017.jpg"
+  },
+  {
+   "id": "cone-liso",
+   "nome": "Vaso Cone Liso",
+   "forma": "cone-liso",
+   "itens": [
+    {
+     "id": "UG023",
+     "tam": "P",
+     "c": null,
+     "l": 36,
+     "a": 45,
+     "preco": 150
+    },
+    {
+     "id": "UG024",
+     "tam": "M",
+     "c": null,
+     "l": 45,
+     "a": 51,
+     "preco": 260
+    },
+    {
+     "id": "UG025",
+     "tam": "G",
+     "c": null,
+     "l": 50,
+     "a": 80,
+     "preco": 450
+    }
+   ],
+   "foto": "img/p/UG023.jpg"
+  },
+  {
+   "id": "bacia-oriental",
+   "nome": "Bacia Oriental",
+   "forma": "bacia-oriental",
+   "itens": [
+    {
+     "id": "UG010",
+     "tam": "P",
+     "c": null,
+     "l": 54,
+     "a": 27,
+     "preco": 180
+    },
+    {
+     "id": "UG011",
+     "tam": "M",
+     "c": null,
+     "l": 70,
+     "a": 32,
+     "preco": 260
+    },
+    {
+     "id": "UG012",
+     "tam": "G",
+     "c": null,
+     "l": 84,
+     "a": 38,
+     "preco": 470
+    }
+   ],
+   "foto": "img/p/UG010.jpg"
+  },
+  {
+   "id": "bacia-lisa",
+   "nome": "Bacia Lisa",
+   "forma": "bacia-lisa",
+   "itens": [
+    {
+     "id": "UG008",
+     "tam": "50 cm",
+     "c": null,
+     "l": 50,
+     "a": 23,
+     "preco": 124
+    },
+    {
+     "id": "UG009",
+     "tam": "94 cm",
+     "c": null,
+     "l": 94,
+     "a": 20,
+     "preco": 330
+    }
+   ],
+   "foto": "img/p/UG008.jpg"
+  },
+  {
+   "id": "jardineira-23",
+   "nome": "Jardineira Lisa 23 cm",
+   "forma": "jardineira",
+   "itens": [
+    {
+     "id": "UG001",
+     "tam": "60 cm",
+     "c": 60,
+     "l": 23,
+     "a": 30,
+     "preco": 154
+    },
+    {
+     "id": "UG002",
+     "tam": "80 cm",
+     "c": 80,
+     "l": 23,
+     "a": 30,
+     "preco": 170
+    },
+    {
+     "id": "UG003",
+     "tam": "1 m",
+     "c": 100,
+     "l": 23,
+     "a": 30,
+     "preco": 200
+    }
+   ],
+   "foto": "img/p/UG001.jpg"
+  },
+  {
+   "id": "jardineira-29",
+   "nome": "Jardineira Lisa 29 cm",
+   "forma": "jardineira",
+   "itens": [
+    {
+     "id": "UG004",
+     "tam": "40 cm",
+     "c": 40,
+     "l": 29,
+     "a": 30,
+     "preco": 98,
+     "lFonte": "foto do catálogo"
+    },
+    {
+     "id": "UG005",
+     "tam": "60 cm",
+     "c": 60,
+     "l": 29,
+     "a": 30,
+     "preco": 170,
+     "lFonte": "foto do catálogo"
+    },
+    {
+     "id": "UG006",
+     "tam": "80 cm",
+     "c": 80,
+     "l": 29,
+     "a": 30,
+     "preco": 186,
+     "lFonte": "foto do catálogo"
+    },
+    {
+     "id": "UG007",
+     "tam": "1 m",
+     "c": 100,
+     "l": 29,
+     "a": 30,
+     "preco": 216,
+     "lFonte": "foto do catálogo"
+    }
+   ],
+   "foto": "img/p/UG004.jpg"
+  }
+ ],
+ "plantas": [
+  {
+   "id": "UG029",
+   "nome": "Philodendron Paraíso Verde Variegado",
+   "cient": null,
+   "preco": 80.0,
+   "foto": "img/p/UG029-1.jpg",
+   "luzTexto": "Tolera sombra e meia-sombra, mas realça a variegatação quando cultivado com bastante luz indireta."
+  },
+  {
+   "id": "UG030",
+   "nome": "Dracena Song of India",
+   "cient": "Pleomele reflexa variegata",
+   "preco": 18.0,
+   "foto": "img/p/UG030-1.jpg",
+   "luzTexto": "Adapta-se bem a meia-sombra, mas prefere ambientes com boa luminosidade indireta."
+  },
+  {
+   "id": "UG031",
+   "nome": "Sansevieria Black Jade",
+   "cient": "Sansevieria Black Jade Hahnii",
+   "preco": 25.0,
+   "foto": "img/p/UG031-1.jpg",
+   "luzTexto": "Muito resistente à seca, à sombra e a ambientes com ar-condicionado."
+  },
+  {
+   "id": "UG032",
+   "nome": "Aglaonema Pink",
+   "cient": null,
+   "preco": 22.0,
+   "foto": "img/p/UG032-1.jpg",
+   "luzTexto": "Tolera sombra e meia-sombra."
+  },
+  {
+   "id": "UG033",
+   "nome": "Bulbine de Natal",
+   "cient": "Bulbine natalensis",
+   "preco": 22.0,
+   "foto": "img/p/UG033-1.jpg",
+   "luzTexto": "Muito resistente ao sol pleno."
+  },
+  {
+   "id": "UG034",
+   "nome": "Philodendron Melancia",
+   "cient": "Epipremnum amplissimum",
+   "preco": 25.0,
+   "foto": "img/p/UG034-1.jpg",
+   "luzTexto": "Adapta-se bem a ambientes internos de sombra ou meia-sombra."
+  },
+  {
+   "id": "UG035",
+   "nome": "Aglaonema Pink Dalmatia",
+   "cient": null,
+   "preco": 30.0,
+   "foto": "img/p/UG035-1.jpg",
+   "luzTexto": "Tolera sombra e meia-sombra, mas suas cores ficam mais vivas com luz indireta abundante."
+  },
+  {
+   "id": "UG036",
+   "nome": "Mini Guaimbé",
+   "cient": "Philodendron Burle Marx",
+   "preco": 17.0,
+   "foto": "img/p/UG036-1.jpg",
+   "luzTexto": "Tolera sombra e meia-sombra."
+  },
+  {
+   "id": "UG037",
+   "nome": "Aglaonema Pink Valentine",
+   "cient": "Aglaonema Rosa",
+   "preco": 40.0,
+   "foto": "img/p/UG037-1.jpg",
+   "luzTexto": "Tolera sombra e meia-sombra."
+  },
+  {
+   "id": "UG038",
+   "nome": "Singônio Amarelo",
+   "cient": "Syngonium podophyllum ‘Yellow’",
+   "preco": 25.0,
+   "foto": "img/p/UG038-1.jpg",
+   "luzTexto": "Tolera sombra e meia-sombra."
+  },
+  {
+   "id": "UG039",
+   "nome": "Costela-de-Adão",
+   "cient": "Monstera deliciosa",
+   "preco": 90.0,
+   "foto": "img/p/UG039-1.jpg",
+   "luzTexto": "Tolera meia-sombra ou sombra clara, preferindo locais com luz indireta abundante."
+  },
+  {
+   "id": "UG040",
+   "nome": "Singônio Confetti",
+   "cient": null,
+   "preco": 30.0,
+   "foto": "img/p/UG040-1.jpg",
+   "luzTexto": "Adapta-se bem à sombra e meia-sombra."
+  },
+  {
+   "id": "UG041",
+   "nome": "Comigo-ninguém-pode",
+   "cient": "Dieffenbachia",
+   "preco": 70.0,
+   "foto": "img/p/UG041-1.jpg",
+   "luzTexto": "Desenvolve-se bem em ambientes internos com boa iluminação indireta."
+  },
+  {
+   "id": "UG042",
+   "nome": "Aglaonema White",
+   "cient": null,
+   "preco": 25.0,
+   "foto": "img/p/UG042-1.jpg",
+   "luzTexto": "Alta tolerância a ambientes internos de sombra ou meia-sombra."
+  },
+  {
+   "id": "UG043",
+   "nome": "Jasmim Cachorinho",
+   "cient": "Tabernaemontana divaricata",
+   "preco": 22.0,
+   "foto": "img/p/UG043-1.jpg",
+   "luzTexto": "Tolera sol pleno ou meia-sombra."
+  },
+  {
+   "id": "UG044",
+   "nome": "Clusia fluminensis",
+   "cient": null,
+   "preco": 22.0,
+   "foto": "img/p/UG044-1.jpg",
+   "luzTexto": "Muito resistente ao vento, sol pleno e ambientes litorâneos."
+  },
+  {
+   "id": "UG045",
+   "nome": "Singônio Mexicano",
+   "cient": "Syngonium podophyllum",
+   "preco": 20.0,
+   "foto": "img/p/UG045-1.jpg",
+   "luzTexto": "Bastante tolerante a locais com pouca luminosidade."
+  },
+  {
+   "id": "UG046",
+   "nome": "Mini Sansevieria Prateada",
+   "cient": null,
+   "preco": 29.0,
+   "foto": "img/p/UG046-1.jpg",
+   "luzTexto": "Muito resistente — tolera locais com pouca luz e variações de temperatura."
+  },
+  {
+   "id": "UG047",
+   "nome": "Aglaonema Siam Aurora",
+   "cient": null,
+   "preco": 35.0,
+   "foto": "img/p/UG047-1.jpg",
+   "luzTexto": "Boa adaptação a locais com sombra ou luz indireta."
+  },
+  {
+   "id": "UG048",
+   "nome": "Aglaonema Rotundum",
+   "cient": null,
+   "preco": 35.0,
+   "foto": "img/p/UG048-1.jpg",
+   "luzTexto": "Adapta-se bem a locais de meia-sombra ou sombra, tolerando ambientes internos com ar-condicionado."
+  },
+  {
+   "id": "UG049",
+   "nome": "Aglaonema Silver",
+   "cient": "Aglaonema commutatum ‘Silver’",
+   "preco": 30.0,
+   "foto": "img/p/UG049-1.jpg",
+   "luzTexto": "Muito resistente — adapta-se bem a ambientes internos e climatizados."
+  },
+  {
+   "id": "UG050",
+   "nome": "Philodendron Lemon Lime",
+   "cient": null,
+   "preco": 17.0,
+   "foto": "img/p/UG050-1.jpg",
+   "luzTexto": "Tolera sombra e meia-sombra."
+  },
+  {
+   "id": "UG051",
+   "nome": "Philodendron Rosa",
+   "cient": null,
+   "preco": 60.0,
+   "foto": "img/p/UG051-1.jpg",
+   "luzTexto": "Tolera sombra e meia-sombra, mas realça melhor a cor em locais com luz indireta abundante."
+  },
+  {
+   "id": "UG052",
+   "nome": "Singônio Chocolate",
+   "cient": "Syngonium podophyllum",
+   "preco": 25,
+   "foto": "img/p/UG052-1.jpg",
+   "luzTexto": null
+  },
+  {
+   "id": "UG053",
+   "nome": "Sansevieria Anã Amarela",
+   "cient": "Sansevieria Hahnii",
+   "preco": 20,
+   "foto": "img/p/UG053-1.jpg",
+   "luzTexto": null
+  },
+  {
+   "id": "UG054",
+   "nome": "Aglaonema Butterfly",
+   "cient": null,
+   "preco": 35,
+   "foto": "img/p/UG054-1.jpg",
+   "luzTexto": null
+  }
+ ]
+}
