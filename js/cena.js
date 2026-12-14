@@ -1,5 +1,6 @@
 // Palco 3D do Garden Studio. Tudo procedural: vasos nas medidas reais do catálogo (1 unidade = 1 metro),
 // plantas geradas por arquétipo, kit em camadas e luz por ambiente.
+// V2.1: vista frontal, sem giro de 360°, e posições fixas para 1 a 5 vasos.
 import * as THREE from '../vendor/three.module.min.js';
 
 const V2 = THREE.Vector2, V3 = THREE.Vector3;
@@ -227,8 +228,18 @@ const LUZES = {
   meia: { cor: '#fff7ea', i: 2.1, pos: [-3.6, 2.7, 2.6], hemi: .9, ceu: '#f4f6ea', chao: '#74855f', fill: .5 },
   sombra: { cor: '#d5e3f2', i: .8, pos: [-1.2, 4, 3], hemi: .68, ceu: '#cfdfee', chao: '#5c6b5d', fill: .22 },
 };
-const ROTACAO = { inicio: .22, vasos: .1, plantas: .07, kit: 0, instalacao: .09, resumo: .3 };
+const BALANCO = 4.5 * GRAU, ARRASTO = 14 * GRAU; // a câmera só se mexe poucos graus em torno da vista frontal
 const FOCO = { vasos: 1, plantas: 1, kit: 1 };
+// Posições fixas por quantidade, da esquerda para a direita: [índice do vaso, fileira]. Fileira -1 = atrás, 1 = frente, 0 = única.
+// 1 no centro; 2 lado a lado; 3 = 2 atrás + 1 à frente; 4 = 2 atrás + 2 à frente, em diagonal; 5 = 3 atrás + 2 à frente.
+const ARRANJO = {
+  1: [[0, 0]],
+  2: [[0, 0], [1, 0]],
+  3: [[0, -1], [2, 1], [1, -1]],
+  4: [[2, 1], [0, -1], [3, 1], [1, -1]],
+  5: [[0, -1], [2, 1], [1, -1], [3, 1], [4, -1]],
+};
+const COR_ACAB = { c: '#A8704D', p: '#5C3B27' };
 const K = 3; // grupos de folhas que brotam em sequência
 
 export function criarCena(canvas, opcoes = {}) {
@@ -257,16 +268,18 @@ export function criarCena(canvas, opcoes = {}) {
   const matFolha = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .58, metalness: 0, emissive: '#16301a', emissiveIntensity: .55 });
   const geoAnel = new THREE.RingGeometry(.94, 1, 64).rotateX(-Math.PI / 2);
   const geoAdubo = new THREE.SphereGeometry(1, 8, 6);
-  const corSolo = new THREE.Color('#3a2a1f'), corAcab = new THREE.Color('#b9b3a3'), corNatural = new THREE.Color('#cbccc6');
+  const geoCina = new THREE.SphereGeometry(1, 7, 5), geoPinus = new THREE.BoxGeometry(1, 1, 1);
+  const matGrao = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .95, metalness: 0 });
+  const corSolo = new THREE.Color('#3a2a1f'), corCina = new THREE.Color('#8a5a3d'), corPinus = new THREE.Color('#47301f'), corNatural = new THREE.Color('#cbccc6');
   const plano = new THREE.Plane(new V3(0, 0, -1), 0);
 
   const slots = [];
   let modo = 'inicio', ativo = 0, luz = 'meia', semNatural = false, camadaSel = null, defCamadas = [];
-  let az = .5, pol = 72 * GRAU, dist = 4, alvo = new V3(0, .4, 0), azKit = 0;
-  let fase = .6, arrastando = false, pausaAuto = 0, tempo = 0, kitDesde = -9, onPick = null, onGiro = null, margem = { topo: 70, base: 54 };
+  let az = 0, desvio = 0, pol = 72 * GRAU, dist = 4, alvo = new V3(0, .4, 0);
+  let arrastando = false, pausaAuto = 0, tempo = 0, kitDesde = -9, onPick = null, onGiro = null, margem = { topo: 70, base: 54 };
   const luzAtual = { i: 2.1, hemi: .9, fill: .4, lamp: 0, pos: new V3(-3.6, 2.7, 2.6), cor: new THREE.Color('#fff7ea'), ceu: new THREE.Color('#f4f6ea'), chao: new THREE.Color('#4a5a3c') };
 
-  function limpar(obj) { obj.traverse(o => { if (o.geometry && o.geometry !== geoAnel && o.geometry !== geoAdubo) o.geometry.dispose(); }); obj.parent && obj.parent.remove(obj); }
+  function limpar(obj) { obj.traverse(o => { if (o.geometry && o.geometry !== geoAnel && o.geometry !== geoAdubo && o.geometry !== geoCina && o.geometry !== geoPinus) o.geometry.dispose(); }); obj.parent && obj.parent.remove(obj); }
 
   function criarSlot() {
     const g = new THREE.Group(); cena.add(g);
@@ -274,7 +287,7 @@ export function criarCena(canvas, opcoes = {}) {
     const matSolo = new THREE.MeshStandardMaterial({ color: corSolo.clone(), roughness: 1 });
     const anel = new THREE.Mesh(geoAnel, new THREE.MeshBasicMaterial({ color: '#8bd14e', transparent: true, opacity: .4, depthWrite: false }));
     cena.add(anel);
-    return { g, mat, matSolo, anel, corAlvo: corNatural.clone(), rugAlvo: .93, soloAlvo: corSolo.clone(), x: 0, z: 0, nasc: tempo, salto: -9, mudas: [], camadas: [] };
+    return { g, mat, matSolo, anel, corAlvo: corNatural.clone(), rugAlvo: .93, soloAlvo: corSolo.clone(), x: 0, z: 0, nasc: tempo, salto: -9, mudas: [], forrMudas: [], camadas: [] };
   }
 
   function montarVaso(s, v) {
@@ -335,6 +348,47 @@ export function criarCena(canvas, opcoes = {}) {
     s.g.add(pg);
   }
 
+  // Acabamento do kit por cima do substrato: grãos de cinasita ou lascas de casca de pinus.
+  function montarAcab(s, v) {
+    if (s.acabG) limpar(s.acabG); s.acabG = null;
+    if (v.kit !== 'c' && v.kit !== 'p') return;
+    const m = s.m, r = rng32(semente(v.chave + v.kit) + 11), cina = v.kit === 'c';
+    const area = m.jard ? (m.C - 2 * m.e) * (m.L - 2 * m.e) : Math.PI * Math.pow(m.rInt(m.ySolo), 2);
+    const n = clamp(Math.round(area * (cina ? 950 : 560)), 26, cina ? 240 : 150);
+    const im = new THREE.InstancedMesh(cina ? geoCina : geoPinus, matGrao, n), o = new THREE.Object3D(), cor = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+      let x, z;
+      if (m.jard) { x = lerp(-.5, .5, r()) * (m.C - 2 * m.e - .03); z = lerp(-.5, .5, r()) * (m.L - 2 * m.e - .03); }
+      else { const rad = Math.sqrt(r()) * (m.rInt(m.ySolo) - .016), a = r() * 6.283; x = Math.sin(a) * rad; z = Math.cos(a) * rad; }
+      o.position.set(x, r() * .006, z); o.rotation.set(r() * 3, r() * 6.283, r() * 3);
+      if (cina) o.scale.setScalar(lerp(.011, .018, r())); else { o.rotation.x *= .12; o.rotation.z *= .12; o.scale.set(lerp(.024, .042, r()), lerp(.004, .008, r()), lerp(.012, .022, r())); }
+      o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+      im.setColorAt(i, cor.set(COR_ACAB[v.kit]).multiplyScalar(lerp(.7, 1.2, r())));
+    }
+    im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    const g = s.acabG = new THREE.Group(); g.position.y = m.ySolo + .004; g.add(im); g.userData.t0 = tempo; g.scale.setScalar(.001); s.g.add(g);
+  }
+
+  // Forração vegetal do kit: mudas baixas em volta da planta principal.
+  function montarForr(s, v) {
+    if (s.forrG) limpar(s.forrG); s.forrG = null; s.forrMudas = [];
+    if (v.kit !== 'f' || !v.forr) return;
+    const m = s.m, p = v.forr, fg = s.forrG = new THREE.Group(), pts = []; fg.position.y = m.ySolo;
+    if (m.jard) { const n = clamp(Math.round(m.C / .16), 3, 7); for (let i = 0; i < n; i++) pts.push([((i + .5) / n - .5) * (m.C - 2 * m.e - .05), (i % 2 ? -1 : 1) * (m.L / 2 - m.e) * .5]); }
+    else {
+      const rb = m.boca / 2, n = rb < .13 ? 3 : rb < .2 ? 4 : rb < .3 ? 5 : 7, rad = rb * (v.planta ? .66 : .52);
+      for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .9; pts.push([Math.sin(a) * rad, Math.cos(a) * rad]); }
+      if (!v.planta) pts.push([0, 0]);
+    }
+    const Hf = clamp(m.boca * .5, .1, .2);
+    pts.forEach(([x, z], q) => {
+      const rnd = rng32(semente(p.id + v.chave + 'f') + q * 131), sub = new THREE.Group(); sub.position.set(x, 0, z); sub.rotation.y = rnd() * 6.28;
+      const mesh = new THREE.Mesh(fundir(gerarMuda(p, Hf * lerp(.85, 1.1, rnd()), rnd).map(it => it.g)), matFolha); mesh.scale.setScalar(.001);
+      mesh.userData = { t0: tempo + .1 + q * .07, fase: q * 1.3 + 4 }; sub.add(mesh); s.forrMudas.push(mesh); fg.add(sub);
+    });
+    s.g.add(fg);
+  }
+
   function setComposicao(lista, o = {}) {
     if (o.camadas) defCamadas = o.camadas;
     if (o.ativo != null) ativo = o.ativo;
@@ -343,59 +397,70 @@ export function criarCena(canvas, opcoes = {}) {
       let s = slots[i]; if (!s) { s = slots[i] = criarSlot(); s.g.scale.setScalar(.001); }
       const gk = [v.forma, v.c, v.l, v.a, v.chave].join('|'), pk = v.planta ? [v.planta.id, v.qtd, gk].join('|') : '';
       const novoVaso = s.gk !== gk;
-      if (novoVaso) { montarVaso(s, v); s.gk = gk; s.pk = null; }
+      if (novoVaso) { montarVaso(s, v); s.gk = gk; s.pk = s.ak = s.fk = null; }
       if (s.pk !== pk) { montarPlanta(s, v); s.pk = pk; }
+      const ak = (v.kit || '') + '|' + gk, fk = v.kit === 'f' && v.forr ? [v.forr.id, v.planta ? 1 : 0, gk].join('|') : '';
+      if (s.ak !== ak) { montarAcab(s, v); s.ak = ak; }
+      if (s.fk !== fk) { montarForr(s, v); s.fk = fk; }
+      const ca = s.camadas.find(c => c.id === 'acabamento');
+      if (ca) { ca.mt.color.set(COR_ACAB[v.kit] || (v.kit === 'f' ? '#4F8A2E' : '#B9B3A3')); ca.mt.emissive.copy(ca.mt.color); }
       s.corAlvo.set(v.cor || '#cbccc6'); s.rugAlvo = v.cor ? (v.acet ? .4 : .84) : .93;
       s.mat.bumpScale = v.cor ? .7 : 1.4;
-      s.kit = !!v.kit; s.soloAlvo.copy(v.kit ? corAcab : corSolo);
+      s.kit = !!v.kit; s.soloAlvo.copy(v.kit === 'c' ? corCina : v.kit === 'p' ? corPinus : corSolo);
     });
     posicionar();
     if (ativo >= slots.length) ativo = Math.max(0, slots.length - 1);
   }
 
   function posicionar() {
-    const n = slots.length, gap = n > 3 ? .03 : n === 3 ? .1 : .16, zo = n > 3 ? .21 : n === 3 ? .1 : 0; let total = 0; slots.forEach(s => total += s.m.largX); total += gap * Math.max(0, slots.length - 1);
-    let x = -total / 2;
-    slots.forEach((s, i) => { s.x = x + s.m.largX / 2; s.z = i % 2 ? -zo : zo; x += s.m.largX + gap; if (s.g.scale.x < .01 && !s.posto) { s.g.position.set(s.x, 0, s.z); s.posto = true; } });
+    const arr = ARRANJO[slots.length]; if (!arr) return;
+    let pt = 0, pf = 0;
+    arr.forEach(([i, f]) => { const p = slots[i].m.prof; if (f < 0) pt = Math.max(pt, p); else if (f > 0) pf = Math.max(pf, p); });
+    const zo = (pt + pf) / 4 + .035; // as duas fileiras nunca se tocam
+    let x = 0, ant = null;
+    arr.forEach(([i, f]) => {
+      const s = slots[i], w = s.m.largX;
+      if (ant) x += (ant.w + w) / 2 + (ant.f === f ? .14 : -Math.min(ant.w, w) * .3); // fileiras diferentes se encaixam um pouco
+      s.x = x; s.z = f * zo; ant = { w, f };
+    });
+    const pri = slots[arr[0][0]], ult = slots[arr[arr.length - 1][0]], meio = (pri.x - pri.m.largX / 2 + ult.x + ult.m.largX / 2) / 2;
+    slots.forEach(s => { s.x -= meio; if (s.g.scale.x < .01 && !s.posto) { s.g.position.set(s.x, 0, s.z); s.posto = true; } });
   }
 
   function caixa(todos) {
     const lista = todos || !slots[ativo] ? slots : [slots[ativo]];
-    let x0 = 1e9, x1 = -1e9, alt = .2, prof = .2;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, alt = .2;
     for (const s of lista) {
       const folga = s.altPlanta ? s.altPlanta * .3 : 0;
       x0 = Math.min(x0, s.x - s.m.largX / 2 - folga); x1 = Math.max(x1, s.x + s.m.largX / 2 + folga);
-      alt = Math.max(alt, s.m.H + (s.altPlanta || 0) * .84); prof = Math.max(prof, s.m.prof + folga * 2);
+      z0 = Math.min(z0, s.z - s.m.prof / 2 - folga); z1 = Math.max(z1, s.z + s.m.prof / 2 + folga);
+      alt = Math.max(alt, s.m.H + (s.altPlanta || 0) * .84);
     }
-    if (!lista.length) { x0 = -.3; x1 = .3; }
-    return { cx: (x0 + x1) / 2, larg: x1 - x0, alt, prof, cz: lista.length === 1 ? lista[0].z : 0 };
+    if (!lista.length) { x0 = -.3; x1 = .3; z0 = -.1; z1 = .1; }
+    return { cx: (x0 + x1) / 2, larg: x1 - x0, alt, prof: Math.max(.2, z1 - z0), cz: (z0 + z1) / 2 };
   }
 
   function quadro(dt) {
     tempo += dt;
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    const focado = !!FOCO[modo] && slots.length > 1, tv = Math.tan(cam.fov * GRAU / 2);
+    const focado = modo === 'kit' && slots.length > 1, tv = Math.tan(cam.fov * GRAU / 2); // fora do corte do kit, a composição inteira fica sempre à vista
     let b = caixa(true);
-    if (focado) { const um = caixa(false), t = slots.length > 3 ? .5 : .62; b = { cx: lerp(um.cx, b.cx, t), larg: lerp(um.larg, b.larg, t), alt: lerp(um.alt, b.alt, t), prof: lerp(um.prof, b.prof, t), cz: lerp(um.cz, b.cz, t) }; }
+    if (focado) b = caixa(false); // no corte do kit só o vaso em edição fica no palco, para nenhum outro tapar as camadas
     const util = clamp(1 - (margem.topo + margem.base) / h, .5, 1);
-    const raio = (Math.abs(Math.cos(az)) * b.larg / 2 + Math.abs(Math.sin(az)) * b.prof / 2) * (focado ? 1.2 : 1.06) + b.prof * .12;
+    const raio = (Math.abs(Math.cos(az)) * b.larg / 2 + Math.abs(Math.sin(az)) * b.prof / 2) * (focado ? 1.35 : 1.06) + b.prof * .12;
     const dAlvo = Math.max((raio + .06) / (tv * cam.aspect), (b.alt / 2 + .05) / (tv * util)) + b.prof * .35;
     const k = 1 - Math.pow(.002, dt);
     dist = lerp(dist, clamp(dAlvo, 1.2, 30), k);
     const desloc = (margem.topo - margem.base) / h * dist * tv;
     alvo.x = lerp(alvo.x, b.cx, k); alvo.z = lerp(alvo.z, b.cz, k); alvo.y = lerp(alvo.y, b.alt * .5 + desloc, k);
-    const polAlvo = modo === 'kit' ? 79 * GRAU : modo === 'plantas' ? 70 * GRAU : 73 * GRAU;
-    if (!arrastando) {
-      if (modo === 'kit') { const d = Math.atan2(Math.sin(azKit - az), Math.cos(azKit - az)); az += d * k + (calmo ? 0 : Math.cos(tempo * .55) * .0009); pol = lerp(pol, polAlvo, k); }
-      else if (tempo > pausaAuto) {
-        if (!calmo) {
-          if (slots.length > 1) { fase += (ROTACAO[modo] || .1) * 1.5 * dt; const d = Math.sin(fase) * .82 - az; az += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.pow(.25, dt)); }
-          else az += (ROTACAO[modo] || .1) * dt;
-        }
-        pol = lerp(pol, polAlvo, k * .5);
-      }
-    }
+    const fileiras = slots.length > 2;
+    const polAlvo = (modo === 'kit' ? 78 : fileiras ? 68 : modo === 'plantas' ? 70 : 73) * GRAU;
+    // vista frontal: nada de giro de 360°. Só um balanço leve e o arrasto, limitados a poucos graus, e a câmera volta sozinha.
+    if (!arrastando && tempo > pausaAuto) desvio = lerp(desvio, 0, 1 - Math.pow(.06, dt));
+    const azAlvo = desvio + (calmo || arrastando ? 0 : Math.sin(tempo * .42) * BALANCO);
+    az = lerp(az, azAlvo, 1 - Math.pow(.0005, dt));
+    pol = lerp(pol, polAlvo, k * .5);
     cam.position.set(alvo.x + dist * Math.sin(pol) * Math.sin(az), alvo.y + dist * Math.cos(pol), alvo.z + dist * Math.sin(pol) * Math.cos(az));
     cam.lookAt(alvo);
 
@@ -415,23 +480,26 @@ export function criarCena(canvas, opcoes = {}) {
     // vasos, plantas e kit
     slots.forEach((s, i) => {
       const idade = tempo - s.nasc, e = calmo ? 1 : outBack(clamp(idade / .7, 0, 1));
-      s.g.scale.setScalar(Math.max(.001, e));
+      s.vis = lerp(s.vis ?? 1, focado && i !== ativo ? 0 : 1, calmo ? 1 : 1 - Math.pow(.0008, dt));
+      const ev = e * s.vis;
+      s.g.scale.setScalar(Math.max(.001, ev)); s.g.visible = s.vis > .02;
       s.g.position.x = lerp(s.g.position.x, s.x, k); s.g.position.z = lerp(s.g.position.z, s.z, k);
       const ps = clamp((tempo - s.salto) / .62, 0, 1);
       s.g.position.y = ps < 1 ? Math.sin(ps * Math.PI) * .09 * (1 - ps * .3) : 0;
-      if (s.vaso && !calmo) s.vaso.rotation.y = (1 - outCubic(clamp(idade / .9, 0, 1))) * -1.2;
+      if (s.vaso && !calmo) s.vaso.rotation.y = (1 - outCubic(clamp(idade / .9, 0, 1))) * -.3;
       s.mat.color.lerp(s.corAlvo, 1 - Math.pow(.004, dt)); s.mat.roughness = lerp(s.mat.roughness, s.rugAlvo, kl);
       s.matSolo.color.lerp(s.soloAlvo, kl);
       const sel = i === ativo && !!FOCO[modo] && slots.length > 1, pulso = ps < 1 ? 1 + Math.sin(ps * Math.PI) * .35 : 1;
       s.anel.position.set(s.g.position.x, .003, s.g.position.z);
       s.anel.material.opacity = lerp(s.anel.material.opacity, sel ? .95 : modo === 'instalacao' ? .7 : .34, kl);
       const m = s.m, sx = (m.jard ? m.C / 2 : m.rExt(0)) + .05, sz = (m.jard ? m.L / 2 : m.rExt(0)) + .05;
-      s.anel.scale.set(sx * pulso * e, 1, sz * pulso * e);
-      for (const f of s.mudas) {
+      s.anel.scale.set(sx * pulso * ev, 1, sz * pulso * ev); s.anel.visible = s.vis > .02;
+      for (const lista of [s.mudas, s.forrMudas]) for (const f of lista) {
         const p = calmo ? 1 : clamp((tempo - f.userData.t0) / .95, 0, 1);
         f.scale.setScalar(Math.max(.001, outBack(p)));
         if (!calmo) { f.rotation.z = Math.sin(tempo * .9 + f.userData.fase) * .014; f.rotation.x = Math.cos(tempo * .7 + f.userData.fase) * .011; }
       }
+      if (s.acabG) s.acabG.scale.setScalar(Math.max(.001, calmo ? 1 : outCubic(clamp((tempo - s.acabG.userData.t0) / .55, 0, 1))));
       const corte = modo === 'kit' && i === ativo;
       s.mat.clippingPlanes = corte ? [plano] : null;
       if (corte) plano.constant = s.g.position.z;
@@ -444,7 +512,8 @@ export function criarCena(canvas, opcoes = {}) {
           c.mt.emissiveIntensity = lerp(c.mt.emissiveIntensity, camadaSel === c.id ? .35 + Math.sin(tempo * 4) * .12 : 0, kl);
         }
       }
-      if (s.plantaG) s.plantaG.visible = !(corte && camadaSel);
+      const some = corte && camadaSel;
+      if (s.plantaG) s.plantaG.visible = !some; if (s.forrG) s.forrG.visible = !some; if (s.acabG) s.acabG.visible = !some;
     });
     renderer.render(cena, cam);
   }
@@ -455,20 +524,19 @@ export function criarCena(canvas, opcoes = {}) {
     renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   }
 
-  // gesto: arrastar gira; toque curto escolhe o vaso
+  // gesto: arrastar inclina a vista poucos graus; toque curto escolhe o vaso
   let px = 0, py = 0, andou = 0, pid = null;
   const raio = new THREE.Raycaster(), ponto = new V2();
   canvas.addEventListener('pointerdown', e => { pid = e.pointerId; px = e.clientX; py = e.clientY; andou = 0; arrastando = true; });
   canvas.addEventListener('pointermove', e => {
     if (!arrastando || e.pointerId !== pid) return;
     const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; andou += Math.abs(dx) + Math.abs(dy);
-    az -= dx * .0085; if (modo === 'kit') azKit = clamp(az, -1.1, 1.1);
-    if (e.pointerType === 'mouse') pol = clamp(pol - dy * .005, 48 * GRAU, 86 * GRAU);
+    desvio = clamp(desvio - dx * .0042, -ARRASTO, ARRASTO);
     if (andou > 12 && onGiro) { onGiro(); onGiro = null; }
   });
   const soltar = e => {
     if (!arrastando || (e.pointerId != null && e.pointerId !== pid)) return;
-    arrastando = false; pausaAuto = tempo + 2.6;
+    arrastando = false; pausaAuto = tempo + 1.4;
     if (e.type === 'pointerup' && andou < 8 && onPick) {
       const r = canvas.getBoundingClientRect(); ponto.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       raio.setFromCamera(ponto, cam);
@@ -493,7 +561,7 @@ export function criarCena(canvas, opcoes = {}) {
   return {
     setComposicao,
     setAtivo(i) { if (i !== ativo) { ativo = i; kitDesde = tempo; } },
-    setModo(m) { if (m === modo) return; if (m === 'kit') { kitDesde = tempo; azKit = 0; } if (m === 'instalacao') this.saltar(); modo = m; },
+    setModo(m) { if (m === modo) return; if (m === 'kit') kitDesde = tempo; if (m === 'instalacao') this.saltar(); modo = m; },
     setLuz(l, sem) { luz = LUZES[l] ? l : 'meia'; semNatural = !!sem; },
     setCamada(id) { camadaSel = id || null; },
     setMargem(topo, base) { margem = { topo, base }; },

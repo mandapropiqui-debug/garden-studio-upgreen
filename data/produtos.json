@@ -257,45 +257,41 @@
    "foto": "img/p/UG001.jpg"
   },
   {
-   "id": "jardineira-29",
-   "nome": "Jardineira Lisa 29 cm",
+   "id": "jardineira-30",
+   "nome": "Jardineira Lisa 30 cm",
    "forma": "jardineira",
    "itens": [
     {
      "id": "UG004",
      "tam": "40 cm",
      "c": 40,
-     "l": 29,
+     "l": 30,
      "a": 30,
-     "preco": 98,
-     "lFonte": "foto do catálogo"
+     "preco": 98
     },
     {
      "id": "UG005",
      "tam": "60 cm",
      "c": 60,
-     "l": 29,
+     "l": 30,
      "a": 30,
-     "preco": 170,
-     "lFonte": "foto do catálogo"
+     "preco": 170
     },
     {
      "id": "UG006",
      "tam": "80 cm",
      "c": 80,
-     "l": 29,
+     "l": 30,
      "a": 30,
-     "preco": 186,
-     "lFonte": "foto do catálogo"
+     "preco": 186
     },
     {
      "id": "UG007",
      "tam": "1 m",
      "c": 100,
-     "l": 29,
+     "l": 30,
      "a": 30,
-     "preco": 216,
-     "lFonte": "foto do catálogo"
+     "preco": 216
     }
    ],
    "foto": "img/p/UG004.jpg"
@@ -510,5 +506,34 @@
    "foto": "img/p/UG054-1.jpg",
    "luzTexto": null
   }
- ]
+ ],
+ "kits": {
+  "convencional": {
+   "P": 180,
+   "M": 200,
+   "G": 230
+  },
+  "comForracao": {
+   "P": 220,
+   "M": 235,
+   "G": 250
+  },
+  "acabamentos": [
+   "Cinasita (argila expandida)",
+   "Casca de pinus",
+   "Forração vegetal (kit com planta)"
+  ],
+  "obrigatorios": [
+   "drenagem",
+   "manta de separação"
+  ]
+ },
+ "prazoEnvio": "de 4 a 7 dias úteis",
+ "instalacao": {
+  "1": 300,
+  "2": 550,
+  "3": 600,
+  "4": 750,
+  "5": 900
+ }
 }

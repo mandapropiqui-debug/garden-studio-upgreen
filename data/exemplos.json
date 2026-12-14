@@ -1,60 +1,455 @@
 {
  "_aviso": "Tudo neste arquivo é DADO DE EXEMPLO, para a Upgreen confirmar ou trocar. A tela marca cada um como exemplo.",
  "cores": [
-  {"id": "giz", "nome": "Branco giz", "hex": "#E9E8E1"},
-  {"id": "areia", "nome": "Areia", "hex": "#D3C6AE"},
-  {"id": "terracota", "nome": "Terracota", "hex": "#B06249"},
-  {"id": "musgo", "nome": "Verde musgo", "hex": "#55674B"},
-  {"id": "grafite", "nome": "Grafite", "hex": "#45484A"},
-  {"id": "preto", "nome": "Preto fosco", "hex": "#28292A"}
+  {
+   "id": "giz",
+   "nome": "Branco giz",
+   "hex": "#E9E8E1"
+  },
+  {
+   "id": "areia",
+   "nome": "Areia",
+   "hex": "#D3C6AE"
+  },
+  {
+   "id": "terracota",
+   "nome": "Terracota",
+   "hex": "#B06249"
+  },
+  {
+   "id": "musgo",
+   "nome": "Verde musgo",
+   "hex": "#55674B"
+  },
+  {
+   "id": "grafite",
+   "nome": "Grafite",
+   "hex": "#45484A"
+  },
+  {
+   "id": "preto",
+   "nome": "Preto fosco",
+   "hex": "#28292A"
+  }
  ],
  "acabamentosPintura": [
-  {"id": "f", "nome": "Fosco"},
-  {"id": "a", "nome": "Acetinado"}
+  {
+   "id": "f",
+   "nome": "Fosco"
+  },
+  {
+   "id": "a",
+   "nome": "Acetinado"
+  }
  ],
  "kit": {
   "camadas": [
-   {"id": "drenagem", "nome": "Drenagem", "desc": "Argila expandida no fundo, para a água escoar.", "cor": "#9B6B50"},
-   {"id": "manta", "nome": "Manta", "desc": "Separa a drenagem da terra, quando indicada.", "cor": "#E4E1D4"},
-   {"id": "substrato", "nome": "Substrato", "desc": "Terra preparada para a planta crescer.", "cor": "#3A2A1F"},
-   {"id": "adubo", "nome": "Adubo", "desc": "Nutrição para o começo do plantio.", "cor": "#D9C36A"},
-   {"id": "acabamento", "nome": "Acabamento superficial", "desc": "Cobertura por cima da terra, que protege e dá o arremate.", "cor": "#B9B3A3"},
-   {"id": "manual", "nome": "Manual de plantio", "desc": "Passo a passo para plantar e cuidar.", "cor": null}
+   {
+    "id": "drenagem",
+    "nome": "Drenagem",
+    "desc": "Material de drenagem no fundo, para a água escoar. Vai em todos os kits.",
+    "cor": "#9B6B50"
+   },
+   {
+    "id": "manta",
+    "nome": "Manta",
+    "desc": "Manta que separa a drenagem do substrato. Vai em todos os kits.",
+    "cor": "#E4E1D4"
+   },
+   {
+    "id": "substrato",
+    "nome": "Substrato",
+    "desc": "Terra preparada para a planta crescer.",
+    "cor": "#3A2A1F"
+   },
+   {
+    "id": "adubo",
+    "nome": "Adubação",
+    "desc": "Nutrição para o começo do plantio.",
+    "cor": "#D9C36A"
+   },
+   {
+    "id": "acabamento",
+    "nome": "Acabamento superficial",
+    "desc": "Você escolhe: cinasita, casca de pinus ou forração vegetal.",
+    "cor": "#B9B3A3"
+   }
   ],
-  "regraLitros": {"P": 25, "M": 60, "G": 120}
+  "regraLitros": {
+   "P": 25,
+   "M": 60,
+   "G": 120
+  }
  },
  "porte": {
-  "P": {"nome": "Pequeno", "bocaMin": 20, "bocaMax": 60, "altura": 0.36},
-  "M": {"nome": "Médio", "bocaMin": 28, "bocaMax": 94, "altura": 0.58},
-  "G": {"nome": "Grande", "bocaMin": 36, "bocaMax": 94, "altura": 0.86}
+  "P": {
+   "nome": "Pequeno",
+   "bocaMin": 20,
+   "altura": 0.36
+  },
+  "M": {
+   "nome": "Médio",
+   "bocaMin": 28,
+   "altura": 0.58
+  },
+  "G": {
+   "nome": "Grande",
+   "bocaMin": 36,
+   "altura": 0.86
+  }
  },
  "plantas": {
-  "UG029": {"arq": "coracao", "luz": ["meia", "sombra"], "porte": "G", "c1": "#5FA52C", "c2": "#CDE873", "padrao": "marmore", "fonte": "ficha"},
-  "UG030": {"arq": "estrela", "luz": ["meia"], "porte": "M", "c1": "#3F7D2A", "c2": "#E3D56A", "padrao": "borda", "fonte": "ficha"},
-  "UG031": {"arq": "roseta", "luz": ["meia", "sombra"], "porte": "P", "c1": "#1F3D22", "c2": "#34603A", "padrao": "faixas", "fonte": "ficha"},
-  "UG032": {"arq": "lanca", "luz": ["meia", "sombra"], "porte": "P", "c1": "#2F6B2E", "c2": "#D6567A", "padrao": "pintas", "fonte": "ficha"},
-  "UG033": {"arq": "capim", "luz": ["sol"], "porte": "P", "c1": "#6DA33A", "c2": "#93C552", "padrao": "liso", "fonte": "ficha"},
-  "UG034": {"arq": "coracao", "luz": ["meia", "sombra"], "porte": "P", "c1": "#6FAE4A", "c2": "#BCE092", "padrao": "listras", "fonte": "ficha"},
-  "UG035": {"arq": "lanca", "luz": ["meia", "sombra"], "porte": "P", "c1": "#2F6B2E", "c2": "#E58AA6", "padrao": "centro", "fonte": "ficha"},
-  "UG036": {"arq": "coracao", "luz": ["meia", "sombra"], "porte": "P", "c1": "#2E7030", "c2": "#44913F", "padrao": "liso", "fonte": "ficha"},
-  "UG037": {"arq": "lanca", "luz": ["meia", "sombra"], "porte": "M", "c1": "#E2507D", "c2": "#2F6B2E", "padrao": "pintas", "fonte": "ficha"},
-  "UG038": {"arq": "coracao", "luz": ["meia", "sombra"], "porte": "P", "c1": "#B9D94A", "c2": "#DCEC84", "padrao": "liso", "fonte": "ficha"},
-  "UG039": {"arq": "monstera", "luz": ["meia", "sombra"], "porte": "G", "c1": "#1F5A2A", "c2": "#2F7C38", "padrao": "liso", "fonte": "ficha"},
-  "UG040": {"arq": "coracao", "luz": ["meia", "sombra"], "porte": "P", "c1": "#A9CF9A", "c2": "#E8A3B3", "padrao": "pintas", "fonte": "ficha"},
-  "UG041": {"arq": "lanca", "luz": ["meia", "sombra"], "porte": "G", "c1": "#2F7A33", "c2": "#E6EBC2", "padrao": "centro", "fonte": "ficha"},
-  "UG042": {"arq": "lanca", "luz": ["meia", "sombra"], "porte": "P", "c1": "#ECEEDD", "c2": "#3D7A3A", "padrao": "pintas", "fonte": "ficha"},
-  "UG043": {"arq": "arbusto", "luz": ["sol", "meia"], "porte": "M", "c1": "#2A6A2C", "c2": "#41903E", "padrao": "liso", "fonte": "ficha"},
-  "UG044": {"arq": "clusia", "luz": ["sol"], "porte": "M", "c1": "#2F6E30", "c2": "#4D9443", "padrao": "liso", "fonte": "ficha"},
-  "UG045": {"arq": "coracao", "luz": ["meia", "sombra"], "porte": "P", "c1": "#2F7032", "c2": "#DDE7BE", "padrao": "centro", "fonte": "ficha"},
-  "UG046": {"arq": "roseta", "luz": ["meia", "sombra"], "porte": "P", "c1": "#A7BEA4", "c2": "#D9D07C", "padrao": "borda", "fonte": "ficha"},
-  "UG047": {"arq": "lanca", "luz": ["meia", "sombra"], "porte": "P", "c1": "#2F6B2E", "c2": "#D8433F", "padrao": "borda", "fonte": "ficha"},
-  "UG048": {"arq": "lanca", "luz": ["meia", "sombra"], "porte": "P", "c1": "#1F4A25", "c2": "#E0607F", "padrao": "centro", "fonte": "ficha"},
-  "UG049": {"arq": "lanca", "luz": ["meia", "sombra"], "porte": "P", "c1": "#A3BBA4", "c2": "#3D7A3A", "padrao": "borda", "fonte": "ficha"},
-  "UG050": {"arq": "coracao", "luz": ["meia", "sombra"], "porte": "P", "c1": "#CFE04A", "c2": "#E7EF90", "padrao": "liso", "fonte": "ficha"},
-  "UG051": {"arq": "coracao", "luz": ["meia", "sombra"], "porte": "M", "c1": "#34432F", "c2": "#E58AA6", "padrao": "marmore", "fonte": "ficha"},
-  "UG052": {"arq": "coracao", "luz": ["meia", "sombra"], "porte": "P", "c1": "#5A3A34", "c2": "#7C5B46", "padrao": "liso", "fonte": "exemplo"},
-  "UG053": {"arq": "roseta", "luz": ["meia", "sombra"], "porte": "P", "c1": "#3F7A3A", "c2": "#E0D060", "padrao": "borda", "fonte": "exemplo"},
-  "UG054": {"arq": "lanca", "luz": ["meia", "sombra"], "porte": "P", "c1": "#2F6B2E", "c2": "#E58AA6", "padrao": "centro", "fonte": "exemplo"}
+  "UG029": {
+   "arq": "coracao",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "G",
+   "c1": "#5FA52C",
+   "c2": "#CDE873",
+   "padrao": "marmore",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG030": {
+   "arq": "estrela",
+   "luz": [
+    "meia"
+   ],
+   "porte": "M",
+   "c1": "#3F7D2A",
+   "c2": "#E3D56A",
+   "padrao": "borda",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG031": {
+   "arq": "roseta",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#1F3D22",
+   "c2": "#34603A",
+   "padrao": "faixas",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG032": {
+   "arq": "lanca",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#2F6B2E",
+   "c2": "#D6567A",
+   "padrao": "pintas",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG033": {
+   "arq": "capim",
+   "luz": [
+    "sol"
+   ],
+   "porte": "P",
+   "c1": "#6DA33A",
+   "c2": "#93C552",
+   "padrao": "liso",
+   "fonte": "ficha",
+   "funcao": "forracao"
+  },
+  "UG034": {
+   "arq": "coracao",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#6FAE4A",
+   "c2": "#BCE092",
+   "padrao": "listras",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG035": {
+   "arq": "lanca",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#2F6B2E",
+   "c2": "#E58AA6",
+   "padrao": "centro",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG036": {
+   "arq": "coracao",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#2E7030",
+   "c2": "#44913F",
+   "padrao": "liso",
+   "fonte": "ficha",
+   "funcao": "forracao"
+  },
+  "UG037": {
+   "arq": "lanca",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "M",
+   "c1": "#E2507D",
+   "c2": "#2F6B2E",
+   "padrao": "pintas",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG038": {
+   "arq": "coracao",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#B9D94A",
+   "c2": "#DCEC84",
+   "padrao": "liso",
+   "fonte": "ficha",
+   "funcao": "forracao"
+  },
+  "UG039": {
+   "arq": "monstera",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "G",
+   "c1": "#1F5A2A",
+   "c2": "#2F7C38",
+   "padrao": "liso",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG040": {
+   "arq": "coracao",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#A9CF9A",
+   "c2": "#E8A3B3",
+   "padrao": "pintas",
+   "fonte": "ficha",
+   "funcao": "forracao"
+  },
+  "UG041": {
+   "arq": "lanca",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "G",
+   "c1": "#2F7A33",
+   "c2": "#E6EBC2",
+   "padrao": "centro",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG042": {
+   "arq": "lanca",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#ECEEDD",
+   "c2": "#3D7A3A",
+   "padrao": "pintas",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG043": {
+   "arq": "arbusto",
+   "luz": [
+    "sol",
+    "meia"
+   ],
+   "porte": "M",
+   "c1": "#2A6A2C",
+   "c2": "#41903E",
+   "padrao": "liso",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG044": {
+   "arq": "clusia",
+   "luz": [
+    "sol"
+   ],
+   "porte": "M",
+   "c1": "#2F6E30",
+   "c2": "#4D9443",
+   "padrao": "liso",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG045": {
+   "arq": "coracao",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#2F7032",
+   "c2": "#DDE7BE",
+   "padrao": "centro",
+   "fonte": "ficha",
+   "funcao": "forracao"
+  },
+  "UG046": {
+   "arq": "roseta",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#A7BEA4",
+   "c2": "#D9D07C",
+   "padrao": "borda",
+   "fonte": "ficha",
+   "funcao": "forracao"
+  },
+  "UG047": {
+   "arq": "lanca",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#2F6B2E",
+   "c2": "#D8433F",
+   "padrao": "borda",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG048": {
+   "arq": "lanca",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#1F4A25",
+   "c2": "#E0607F",
+   "padrao": "centro",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG049": {
+   "arq": "lanca",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#A3BBA4",
+   "c2": "#3D7A3A",
+   "padrao": "borda",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG050": {
+   "arq": "coracao",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#CFE04A",
+   "c2": "#E7EF90",
+   "padrao": "liso",
+   "fonte": "ficha",
+   "funcao": "forracao"
+  },
+  "UG051": {
+   "arq": "coracao",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "M",
+   "c1": "#34432F",
+   "c2": "#E58AA6",
+   "padrao": "marmore",
+   "fonte": "ficha",
+   "funcao": "altura"
+  },
+  "UG052": {
+   "arq": "coracao",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#5A3A34",
+   "c2": "#7C5B46",
+   "padrao": "liso",
+   "fonte": "exemplo",
+   "funcao": "forracao"
+  },
+  "UG053": {
+   "arq": "roseta",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#3F7A3A",
+   "c2": "#E0D060",
+   "padrao": "borda",
+   "fonte": "exemplo",
+   "funcao": "forracao"
+  },
+  "UG054": {
+   "arq": "lanca",
+   "luz": [
+    "meia",
+    "sombra"
+   ],
+   "porte": "P",
+   "c1": "#2F6B2E",
+   "c2": "#E58AA6",
+   "padrao": "centro",
+   "fonte": "exemplo",
+   "funcao": "altura"
+  }
  },
- "estoque": {"sobEncomenda": ["UG009", "UG012", "UG019", "UG025", "UG003", "UG007"]}
+ "funcaoPaisagistica": {
+  "_nota": "Classificação de exemplo. A Upgreen cadastra a função de cada espécie (planta de altura ou forração).",
+  "forracao": [
+   "UG033",
+   "UG036",
+   "UG038",
+   "UG040",
+   "UG045",
+   "UG046",
+   "UG050",
+   "UG052",
+   "UG053"
+  ]
+ },
+ "indisponiveis": [],
+ "_notaIndisponiveis": "Códigos sem estoque ou desativados saem das opções da página. Hoje a lista está vazia; o painel (fase 2) passa a controlar.",
+ "_funcao": "Exemplo: 'altura' é planta principal do vaso, 'forracao' só entra no kit com forração vegetal, 'ambas' serve para os dois. Uma planta serve no vaso quando a boca do vaso é igual ou maior que bocaMin do porte (na jardineira conta a largura mais 8 cm)."
 }

@@ -3,9 +3,9 @@
 > Configurador de jardim em vasos da Upgreen Garden, em Fortaleza, Ceará. O cliente escolhe de 1 a 5 vasos de concreto, combina plantas pela luz do ambiente, adiciona kit de plantio e instalação, vê tudo em 3D e fecha o pedido pelo WhatsApp.
 
 ## Como funciona
-- Vasos: de 1 a 5 vasos de concreto, com modelo, tamanho, acabamento natural ou pintado, preço e prazo.
-- Plantas: filtradas pela luz do lugar (sol, meia-sombra ou sombra) e pelo tamanho do vaso. Também dá para comprar plantas avulsas.
-- Kit de plantio: drenagem, manta, substrato, adubo, acabamento superficial e manual. Tamanhos P, M, G e GG. Preço a definir pela Upgreen.
+- Vasos: de 1 a 5 vasos de concreto, com modelo, tamanho, acabamento natural ou pintado, preço e prazo. A composição aparece em vista 3D frontal, nas proporções reais.
+- Plantas: em cada vaso entra uma planta de altura, filtrada pela luz do lugar (sol, meia-sombra ou sombra) e pelo tamanho do vaso. A forração é escolhida no kit. O botão Sugerir combinação pergunta para qual vaso montar a sugestão (um vaso só ou todos) e troca apenas a planta do vaso escolhido. Também dá para comprar plantas avulsas, com escolha livre no catálogo.
+- Kit de plantio (opcional, escolhido vaso a vaso): drenagem, manta de separação, substrato, adubação e acabamento superficial. Acabamento com cinasita ou casca de pinus: Kit P R$ 180, Kit M R$ 200, Kit G R$ 230. Acabamento com forração vegetal, já com a espécie de forração: Kit P R$ 220, Kit M R$ 235, Kit G R$ 250.
 - Instalação no local (opcional): 1 vaso R$ 300, 2 vasos R$ 550, 3 vasos R$ 600, 4 vasos R$ 750, 5 vasos R$ 900.
 - Resumo: total estimado, código para salvar e retomar o jardim e pedido pelo WhatsApp.
 
@@ -13,10 +13,10 @@
 - WhatsApp: (85) 98720-7339 (https://wa.me/5585987207339)
 - Instagram: https://www.instagram.com/upgreengarden/
 - Empresa: UP Green Comércio e Serviços de Paisagismo, CNPJ 54.583.072/0001-38, Fortaleza-CE
-- Envio: até 4 dias úteis após a confirmação do pedido (vasos pintados precisam de secagem)
+- Envio: de 4 a 7 dias úteis após a confirmação do pedido (vasos pintados precisam de secagem)
 - Pagamento: Pix, cartão de crédito ou débito, combinado no atendimento
 
-## Vasos de concreto (medidas e preços do catálogo)
+## Vasos de concreto (medidas e preços do catálogo; jardineiras em altura x comprimento x largura)
 - Vaso Oriental: PP 28 x 23 cm R$ 90 (UG013); P 37 x 37 cm R$ 130 (UG014); M 45 x 48 cm R$ 220 (UG015); G 54 x 60 cm R$ 360 (UG016)
 - Vaso Cone Moderno: P 32 x 50 cm R$ 190 (UG020); M 33 x 63 cm R$ 240 (UG021); G 40 x 70 cm R$ 340 (UG022)
 - Vaso Cone Oval: P 40 x 70 cm R$ 300 (UG026); M 40 x 80 cm R$ 340 (UG027); G 40 x 90 cm R$ 400 (UG028)
@@ -24,8 +24,8 @@
 - Vaso Cone Liso: P 36 x 45 cm R$ 150 (UG023); M 45 x 51 cm R$ 260 (UG024); G 50 x 80 cm R$ 450 (UG025)
 - Bacia Oriental: P 54 x 27 cm R$ 180 (UG010); M 70 x 32 cm R$ 260 (UG011); G 84 x 38 cm R$ 470 (UG012)
 - Bacia Lisa: 50 cm 50 x 23 cm R$ 124 (UG008); 94 cm 94 x 20 cm R$ 330 (UG009)
-- Jardineira Lisa 23 cm: 60 cm 60 x 23 x 30 cm R$ 154 (UG001); 80 cm 80 x 23 x 30 cm R$ 170 (UG002); 1 m 100 x 23 x 30 cm R$ 200 (UG003)
-- Jardineira Lisa 29 cm: 40 cm 40 x 29 x 30 cm R$ 98 (UG004); 60 cm 60 x 29 x 30 cm R$ 170 (UG005); 80 cm 80 x 29 x 30 cm R$ 186 (UG006); 1 m 100 x 29 x 30 cm R$ 216 (UG007)
+- Jardineira Lisa 23 cm: 60 cm 30 x 60 x 23 cm R$ 154 (UG001); 80 cm 30 x 80 x 23 cm R$ 170 (UG002); 1 m 30 x 100 x 23 cm R$ 200 (UG003)
+- Jardineira Lisa 30 cm: 40 cm 30 x 40 x 30 cm R$ 98 (UG004); 60 cm 30 x 60 x 30 cm R$ 170 (UG005); 80 cm 30 x 80 x 30 cm R$ 186 (UG006); 1 m 30 x 100 x 30 cm R$ 216 (UG007)
 
 ## Plantas (preços do catálogo)
 - Philodendron Paraíso Verde Variegado: R$ 80 (UG029)
@@ -56,5 +56,5 @@
 - Aglaonema Butterfly: R$ 35 (UG054)
 
 ## Observações
-- Luz e porte indicados para cada planta, cores de pintura, estoque e conteúdo dos kits aparecem na página marcados como exemplo e aguardam os dados oficiais da Upgreen.
+- Luz, porte e função (altura, forração ou as duas) de cada planta, cores de pintura e tamanho do kit para jardineiras e bacias lisas aparecem na página marcados como exemplo e aguardam os dados oficiais da Upgreen.
 - Preços e medidas de vasos e plantas são os do catálogo da Upgreen.

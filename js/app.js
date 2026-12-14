@@ -6,7 +6,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const brl = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 const CHAVE = 'upgreen.gardenstudio.v1';
-const PADRAO = ['UG021', 'UG015', 'UG010', 'UG018', 'UG005'];
+const PADRAO = ['UG021', 'UG018', 'UG010', 'UG015', 'UG027']; // altos atrás (1, 2 e 5), baixos à frente (3 e 4)
 const LUZ_NOME = { sol: 'sol', meia: 'meia-sombra', sombra: 'sombra' };
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const largo = matchMedia('(min-width: 960px)');
@@ -16,19 +16,35 @@ const VASOS = {}, PLANTAS = {};
 D.familias.forEach(f => f.itens.forEach(it => { VASOS[it.id] = { ...it, fam: f }; }));
 D.plantas.forEach(p => { PLANTAS[p.id] = p; });
 const nomeVaso = v => /^\d/.test(v.tam) ? `${v.fam.nome}, ${v.tam}` : `${v.fam.nome} ${v.tam}`;
-const medida = v => v.c ? `${v.c} × ${v.l} × ${v.a} cm` : `${v.l} × ${v.a} cm`;
+// jardineiras: altura × comprimento × largura (como na revisão V2.1); redondos: diâmetro × altura
+const medida = v => v.c ? `${v.a} × ${v.c} × ${v.l} cm` : `${v.l} × ${v.a} cm`;
 const litros = v => v.c ? v.c * v.l * v.a * .8 / 1000 : Math.PI * (v.l / 2) ** 2 * v.a * .6 / 1000;
 function kitTam(v) {
   if (/^(PP|P|M|G)$/.test(v.tam)) return v.tam === 'PP' ? 'P' : v.tam;
   const l = litros(v), r = D.regraLitros;
-  return l < r.P ? 'P' : l < r.M ? 'M' : l < r.G ? 'G' : 'GG';
+  return l < r.P ? 'P' : l < r.M ? 'M' : 'G';
 }
+// estoque: o cliente nunca vê quantidade. O que estiver nesta lista some das opções de compra.
+const FORA = new Set(D.indisponiveis || []);
+const disp = id => !FORA.has(id);
+// função de exemplo: 'altura' é planta principal, 'forracao' só entra no kit, 'ambas' serve para os dois
+const ehAltura = p => p.funcao !== 'forracao', ehForr = p => p.funcao !== 'altura';
+const FORRACOES = D.plantas.filter(ehForr);
+const ACAB = Object.fromEntries(D.acabKit.map(a => [a.id, a]));
 const mudasPadrao = v => v.c ? Math.max(2, Math.round(v.c / 20)) : v.l < 60 ? 1 : 3;
-const cabe = (p, v) => { const o = D.porte[p.porte]; return v.l >= o.bocaMin && v.l <= o.bocaMax; };
+// planta pequena cabe em vaso largo (entram mais mudas); o que barra é a boca estreita demais para o porte
+const cabe = (p, v) => (v.c ? v.l + 8 : v.l) >= D.porte[p.porte].bocaMin;
 const naLuz = p => p.luz.includes(E.luz);
+const forrOk = p => disp(p.id) && naLuz(p);
+// a forração do kit sempre combina com a luz: se a escolhida deixou de servir, entra a primeira que serve
+function ajustarForr(s) {
+  if (s.kit !== 'f') return;
+  if (!s.forr || !forrOk(PLANTAS[s.forr])) s.forr = (FORRACOES.find(p => forrOk(p) && p.id !== s.planta) || FORRACOES.find(forrOk) || {}).id || null;
+  if (!s.forr) s.kit = 'c';
+}
 
 /* ---------- estado ---------- */
-const novoSlot = i => ({ vaso: PADRAO[i], acab: 'n', cor: 0, fin: 'f', planta: null, qtd: 1, kit: false });
+const novoSlot = i => ({ vaso: PADRAO[i], acab: 'n', cor: 0, fin: 'f', planta: null, qtd: 1, kit: false, forr: null });
 const inicial = () => ({ n: 1, ativo: 0, slots: [0, 1, 2, 3, 4].map(novoSlot), luz: 'meia', semLuz: false, modoPlanta: 'vasos', avulsas: {}, instalacao: false, tocado: false });
 let E = inicial();
 let secAtiva = 'inicio', camSel = null, girou = false, ultimoTotal = -1, ultimoResumo = '';
@@ -38,15 +54,16 @@ const numId = id => parseInt(id.slice(2), 10);
 const idNum = n => 'UG' + String(n).padStart(3, '0');
 function codigo() {
   const L = { sol: 'S', meia: 'M', sombra: 'O' }[E.luz];
-  const partes = ['GS1', L + (E.instalacao ? 1 : 0) + (E.semLuz ? 1 : 0)];
-  E.slots.slice(0, E.n).forEach(s => partes.push(b36(numId(s.vaso)) + s.acab.toUpperCase() + s.cor + s.fin.toUpperCase() + (s.planta ? b36(numId(s.planta)) : '00') + s.qtd + (s.kit ? 1 : 0)));
+  const partes = ['GS2', L + (E.instalacao ? 1 : 0) + (E.semLuz ? 1 : 0)];
+  E.slots.slice(0, E.n).forEach(s => partes.push(b36(numId(s.vaso)) + s.acab.toUpperCase() + s.cor + s.fin.toUpperCase() + (s.planta ? b36(numId(s.planta)) : '00') + s.qtd + (s.kit ? s.kit.toUpperCase() : '0') + (s.kit === 'f' && s.forr ? b36(numId(s.forr)) : '00')));
   const av = Object.entries(E.avulsas).filter(([, q]) => q > 0);
   if (av.length) partes.push('A' + av.map(([id, q]) => b36(numId(id)) + q).join(''));
   return partes.join('-');
 }
 function lerCodigo(txt) {
   const p = String(txt || '').trim().toUpperCase().split('-');
-  if (p[0] !== 'GS1' || !/^[SMO][01][01]$/.test(p[1] || '')) return null;
+  const v1 = p[0] === 'GS1'; // códigos antigos continuam abrindo
+  if ((!v1 && p[0] !== 'GS2') || !/^[SMO][01][01]$/.test(p[1] || '')) return null;
   const e = inicial();
   e.luz = { S: 'sol', M: 'meia', O: 'sombra' }[p[1][0]]; e.instalacao = p[1][1] === '1'; e.semLuz = p[1][2] === '1';
   e.n = 0;
@@ -55,16 +72,22 @@ function lerCodigo(txt) {
       for (let k = 1; k < seg.length; k += 3) {
         const id = idNum(parseInt(seg.slice(k, k + 2), 36)), q = +seg[k + 2];
         if (!PLANTAS[id] || !(q >= 1 && q <= 9)) return null;
-        e.avulsas[id] = q;
+        if (disp(id)) e.avulsas[id] = q;
       }
       continue;
     }
-    const m = /^([0-9A-Z]{2})([NP])([0-5])([FA])([0-9A-Z]{2})([1-9])([01])$/.exec(seg);
+    const m = (v1 ? /^([0-9A-Z]{2})([NP])([0-5])([FA])([0-9A-Z]{2})([1-9])([01])$/ : /^([0-9A-Z]{2})([NP])([0-5])([FA])([0-9A-Z]{2})([1-9])([0CPF])([0-9A-Z]{2})$/).exec(seg);
     if (!m || e.n >= 5) return null;
-    const vaso = idNum(parseInt(m[1], 36)), planta = m[5] === '00' ? null : idNum(parseInt(m[5], 36));
+    const vaso = idNum(parseInt(m[1], 36)); let planta = m[5] === '00' ? null : idNum(parseInt(m[5], 36));
     if (!VASOS[vaso] || (planta && !PLANTAS[planta])) return null;
-    e.slots[e.n++] = { vaso, acab: m[2].toLowerCase(), cor: +m[3], fin: m[4].toLowerCase(), planta, qtd: +m[6], kit: m[7] === '1' };
+    if (!disp(vaso)) continue; // vaso que saiu de estoque não volta no pedido
+    if (planta && (!disp(planta) || !ehAltura(PLANTAS[planta]))) planta = null; // planta principal é sempre de altura
+    let kit = v1 ? (m[7] === '1' ? 'c' : false) : (m[7] === '0' ? false : m[7].toLowerCase());
+    let forr = !v1 && kit === 'f' && m[8] !== '00' ? idNum(parseInt(m[8], 36)) : null;
+    if (forr && (!PLANTAS[forr] || !ehForr(PLANTAS[forr]) || !disp(forr))) forr = null;
+    e.slots[e.n++] = { vaso, acab: m[2].toLowerCase(), cor: +m[3], fin: m[4].toLowerCase(), planta, qtd: +m[6], kit, forr };
   }
+  { const luz = E.luz; E.luz = e.luz; e.slots.forEach(ajustarForr); E.luz = luz; }
   if (!e.n && !Object.keys(e.avulsas).length) return null;
   if (!e.n) e.modoPlanta = 'avulsas';
   e.tocado = true;
@@ -85,7 +108,10 @@ function carregar() {
 /* ---------- contas ---------- */
 const slotsOn = () => E.slots.slice(0, E.n);
 const avLista = () => Object.entries(E.avulsas).filter(([, q]) => q > 0).map(([id, q]) => ({ p: PLANTAS[id], q }));
-const subSlot = s => VASOS[s.vaso].preco + (s.planta ? PLANTAS[s.planta].preco * s.qtd : 0);
+// kit: preço pelo tamanho do vaso. Com forração vegetal, a espécie de forração já está no preço e não é cobrada de novo.
+const kitPreco = s => s.kit ? D.kits[s.kit === 'f' ? 'forr' : 'conv'][kitTam(VASOS[s.vaso])] : 0;
+const kitTxt = s => s.kit === 'f' ? 'com forração vegetal' + (s.forr ? ` de ${PLANTAS[s.forr].nome}` : '') : 'com ' + ACAB[s.kit].curto;
+const subSlot = s => VASOS[s.vaso].preco + (s.planta ? PLANTAS[s.planta].preco * s.qtd : 0) + kitPreco(s);
 const precoInst = () => (E.instalacao && E.n ? D.instalacao[E.n] : 0);
 const total = () => slotsOn().reduce((t, s) => t + subSlot(s), 0) + avLista().reduce((t, a) => t + a.p.preco * a.q, 0) + precoInst();
 const acabTxt = s => s.acab === 'p' ? `pintado em ${D.cores[s.cor].nome.toLowerCase()}, ${s.fin === 'a' ? 'acetinado' : 'fosco'}` : 'concreto natural';
@@ -101,7 +127,7 @@ const naVitrine = () => secAtiva === 'inicio' && !E.tocado;
 function pintarCena() {
   let lista;
   if (naVitrine()) lista = VITRINE;
-  else if (E.n) lista = slotsOn().map((s, i) => ({ chave: 's' + i, ...forma(VASOS[s.vaso]), cor: s.acab === 'p' ? D.cores[s.cor].hex : null, acet: s.fin === 'a', planta: s.planta ? PLANTAS[s.planta] : null, qtd: s.qtd, kit: s.kit }));
+  else if (E.n) lista = slotsOn().map((s, i) => ({ chave: 's' + i, ...forma(VASOS[s.vaso]), cor: s.acab === 'p' ? D.cores[s.cor].hex : null, acet: s.fin === 'a', planta: s.planta ? PLANTAS[s.planta] : null, qtd: s.qtd, kit: s.kit, forr: s.kit === 'f' && s.forr ? PLANTAS[s.forr] : null }));
   else {
     lista = avLista().slice(0, 5).map(a => ({ chave: 'a' + a.p.id, forma: 'cilindro', c: null, l: 18, a: 16, cor: '#1d1f1e', acet: false, planta: a.p, qtd: 1, kit: false }));
     if (!lista.length) lista = [{ chave: 'a0', forma: 'cilindro', c: null, l: 18, a: 16, cor: '#1d1f1e', acet: false, planta: null, qtd: 1, kit: false }];
@@ -134,22 +160,27 @@ function marcar(grupo, attr, teste) {
   bs.forEach((b, i) => { const on = teste(b); b.setAttribute(attr, on); if (on) idx = i; });
   if (grupo.classList.contains('seg')) { grupo.style.setProperty('--n', bs.length); grupo.style.setProperty('--i', Math.max(0, idx)); grupo.classList.toggle('sem-escolha', idx < 0); }
 }
-function abas(grupo) { $$('.aba', grupo).forEach(b => { const i = +b.dataset.slot; b.hidden = i >= E.n; b.setAttribute('aria-selected', i === E.ativo); }); }
+function abas(grupo) {
+  $$('.aba', grupo).forEach(b => { const i = +b.dataset.slot; b.hidden = i >= E.n; b.setAttribute('aria-selected', i === E.ativo); });
+  // a aba ativa fica sempre inteira na faixa (rola só a faixa, nunca a página)
+  const b = $('.aba[aria-selected="true"]', grupo);
+  if (b && grupo.scrollWidth > grupo.clientWidth) { const e = b.offsetLeft - grupo.offsetLeft, d = e + b.offsetWidth; if (e < grupo.scrollLeft + 8) grupo.scrollLeft = e - 8; else if (d > grupo.scrollLeft + grupo.clientWidth - 8) grupo.scrollLeft = d - grupo.clientWidth + 8; }
+}
 
 function pintarVasos() {
   const s = E.slots[E.ativo], v = VASOS[s.vaso];
   marcar($('#qtd-vasos'), 'aria-checked', b => +b.dataset.n === E.n);
   abas($('#abas-vasos')); $('#abas-vasos').hidden = E.n < 2;
-  $$('.fam').forEach(b => b.setAttribute('aria-checked', b.dataset.fam === v.fam.id));
+  $$('.fam').forEach(b => { b.setAttribute('aria-checked', b.dataset.fam === v.fam.id); b.hidden = !D.familias.find(f => f.id === b.dataset.fam).itens.some(i => disp(i.id)); });
   $$('#tamanhos .chips').forEach(g => { g.hidden = g.dataset.fam !== v.fam.id; });
-  $$('#tamanhos .chip').forEach(b => b.setAttribute('aria-checked', b.dataset.vaso === s.vaso));
+  $$('#tamanhos .chip').forEach(b => { b.setAttribute('aria-checked', b.dataset.vaso === s.vaso); b.hidden = !disp(b.dataset.vaso); });
   marcar($('#acab'), 'aria-checked', b => b.dataset.acab === s.acab);
   $('#pintura').hidden = s.acab !== 'p';
   $$('#cores .amostra').forEach(b => b.setAttribute('aria-checked', +b.dataset.cor === s.cor));
   texto('#cor-nome', D.cores[s.cor].nome);
   marcar($('#fin'), 'aria-checked', b => b.dataset.fin === s.fin);
   texto('#ficha-preco', brl(v.preco)); texto('#ficha-med', medida(v));
-  texto('#ficha-estoque', D.estoqueEnc.includes(v.id) ? 'Sob encomenda' : 'Em estoque');
+  texto('#ficha-med-rot', v.c ? 'Altura × comprimento × largura' : 'Diâmetro × altura');
 }
 
 function pintarPlantas() {
@@ -162,7 +193,9 @@ function pintarPlantas() {
   const s = E.slots[E.ativo], v = VASOS[s.vaso]; let visiveis = 0;
   abas($('#abas-plantas')); $('#abas-plantas').hidden = E.n < 2;
   $$('.planta', grade).forEach(card => {
-    const p = PLANTAS[card.dataset.id], ok = naLuz(p) && (modo === 'avulsas' || cabe(p, v));
+    // nos vasos: só planta de altura que serve para a luz e para o vaso (a forração entra no kit). Avulsas: catálogo livre.
+    const p = PLANTAS[card.dataset.id], ok = disp(p.id) && (modo === 'avulsas' || (ehAltura(p) && naLuz(p) && cabe(p, v)));
+    card.classList.toggle('combina', naLuz(p));
     const q = E.avulsas[p.id] || 0, on = modo === 'vasos' ? s.planta === p.id : q > 0;
     card.hidden = !ok; if (ok) visiveis++;
     card.classList.toggle('escolhida', on);
@@ -171,24 +204,44 @@ function pintarPlantas() {
     $('[data-av="-1"]', card).disabled = q < 1; $('[data-av="1"]', card).disabled = q > 8;
   });
   $('#plantas-vazio').hidden = visiveis > 0;
+  const combinam = D.plantas.filter(p => disp(p.id) && naLuz(p)).length;
   texto('#filtro-txt', modo === 'vasos'
-    ? `${visiveis} de ${D.plantas.length} plantas servem para ${LUZ_NOME[E.luz]} no ${nomeVaso(v)}.`
-    : `${visiveis} de ${D.plantas.length} plantas servem para ${LUZ_NOME[E.luz]}.`);
+    ? `${visiveis} ${visiveis === 1 ? 'planta de altura serve' : 'plantas de altura servem'} para ${LUZ_NOME[E.luz]} no ${nomeVaso(v)}.`
+    : `Catálogo livre, com as ${visiveis} plantas. ${combinam} combinam com ${LUZ_NOME[E.luz]} e aparecem com a luz em destaque.`);
+  $('#forr-nota').hidden = modo !== 'vasos'; pintarSug();
   $('#linha-mudas').hidden = !s.planta; texto('#mudas-n', String(s.qtd));
   $('#mudas-menos').disabled = s.qtd < 2; $('#mudas-mais').disabled = s.qtd > 8;
   $('#sem-planta').disabled = !s.planta;
 }
 
 function pintarKit() {
+  const sa = E.slots[E.ativo];
   $$('#kit-linhas .kit-linha').forEach(l => {
-    const i = +l.dataset.slot, s = E.slots[i], v = VASOS[s.vaso];
-    l.hidden = i >= E.n; texto($('.kit-nome', l), nomeVaso(v)); texto($('.kit-tam', l), 'Kit ' + kitTam(v));
-    $('.troca', l).setAttribute('aria-checked', s.kit);
+    const i = +l.dataset.slot, s = E.slots[i], v = VASOS[s.vaso], tam = kitTam(v);
+    l.hidden = i >= E.n; l.classList.toggle('atual', i === E.ativo && E.n > 1); l.classList.toggle('com-kit', !!s.kit);
+    texto($('.kit-nome', l), (E.n > 1 ? `Vaso ${i + 1}: ` : '') + nomeVaso(v));
+    texto($('.kit-info', l), s.kit ? `Kit ${tam} ${s.kit === 'f' ? 'com forração vegetal' : 'com ' + ACAB[s.kit].curto}` : `Kit ${tam}, não incluído`);
+    texto($('.kit-preco', l), brl(s.kit ? kitPreco(s) : D.kits.conv[tam]));
+    $('.kit-sel', l).setAttribute('aria-pressed', i === E.ativo);
+    $('.troca', l).setAttribute('aria-checked', !!s.kit);
   });
   $('#kit-vazio').hidden = E.n > 0;
+  // acabamento do kit do vaso em edição
+  const aberto = E.n > 0 && !!sa.kit, temForr = FORRACOES.some(forrOk);
+  $('#kit-acab').hidden = !aberto;
+  if (aberto) {
+    texto('#r-kit-acab', E.n > 1 ? `Acabamento do kit do vaso ${E.ativo + 1}` : 'Acabamento do kit');
+    marcar($('#kit-tipo'), 'aria-checked', b => b.dataset.kit === sa.kit);
+    $('#kit-tipo [data-kit="f"]').disabled = !temForr;
+    texto('#kit-tipo-desc', ACAB[sa.kit].desc + (temForr ? '' : ` Nenhuma forração do catálogo serve para ${LUZ_NOME[E.luz]}.`));
+    $('#kit-forr').hidden = sa.kit !== 'f';
+    $$('#forr-grade .forr').forEach(b => { const p = PLANTAS[b.dataset.id]; b.hidden = !forrOk(p); b.setAttribute('aria-checked', sa.forr === p.id); });
+  }
+  const cam = $('#estrato [data-cam="acabamento"]');
+  cam.style.setProperty('--c', aberto ? (sa.kit === 'f' ? '#4F8A2E' : ACAB[sa.kit].cor) : '#B9B3A3');
   $$('#estrato .camada').forEach(b => b.setAttribute('aria-pressed', b.dataset.cam === camSel));
   const c = D.camadas.find(x => x.id === camSel);
-  texto('#camada-desc', c ? c.desc : 'Substrato, drenagem e manta quando indicadas, adubo, acabamento superficial e manual de plantio.');
+  texto('#camada-desc', c ? (c.id === 'acabamento' && aberto ? `${ACAB[sa.kit].nome}. ${ACAB[sa.kit].desc}` : c.desc) : 'Todo kit leva drenagem, manta de separação, substrato, adubação e o acabamento que você escolher.');
 }
 
 function pintarInst() {
@@ -204,7 +257,7 @@ function pintarResumo() {
   const itens = slotsOn().map((s, i) => {
     const v = VASOS[s.vaso], p = s.planta && PLANTAS[s.planta];
     return `<article class="item"><h3>Vaso ${i + 1}: ${esc(nomeVaso(v))}</h3><span class="valor">${brl(subSlot(s))}</span>
-<p>${medida(v)}, ${esc(acabTxt(s))}${s.acab === 'p' ? ' (pintura a definir)' : ''}. ${p ? `${s.qtd} × ${esc(p.nome)} (${brl(p.preco * s.qtd)})` : 'Sem planta'}${s.kit ? `. Kit de plantio ${kitTam(v)} (preço a definir)` : ''}.</p>
+<p>${medida(v)}, ${esc(acabTxt(s))}${s.acab === 'p' ? ' (pintura a definir)' : ''}. ${p ? `${s.qtd} × ${esc(p.nome)} (${brl(p.preco * s.qtd)})` : 'Sem planta'}${s.kit ? `. Kit de plantio ${kitTam(v)} ${esc(kitTxt(s))} (${brl(kitPreco(s))})` : ''}.</p>
 <div class="acoes"><a href="#vasos" data-editar="${i}">${ico('pencil-simple')}Editar</a><button type="button" data-remover="${i}">${ico('trash')}Remover</button></div></article>`;
   });
   const av = avLista();
@@ -226,7 +279,7 @@ function mensagem(cod, t) {
     const v = VASOS[s.vaso], p = s.planta && PLANTAS[s.planta];
     const b = [`*VASO ${i + 1}: ${nomeVaso(v)}*`, `Medidas: ${medida(v)}`, `Acabamento: ${acabTxt(s)}${s.acab === 'p' ? ' (valor da pintura a definir)' : ''}`, `Vaso: ${brl(v.preco)}`];
     b.push(p ? `Planta: ${s.qtd} x ${p.nome} (${brl(p.preco * s.qtd)})` : 'Planta: sem planta');
-    if (s.kit) b.push(`Kit de plantio: tamanho ${kitTam(v)} (preço a definir)`);
+    b.push(s.kit ? `Kit de plantio ${kitTam(v)} ${kitTxt(s)}: ${brl(kitPreco(s))}` : 'Kit de plantio: sem kit');
     b.push(`Subtotal: ${brl(subSlot(s))}`);
     B.push(b);
   });
@@ -234,7 +287,7 @@ function mensagem(cod, t) {
   if (av.length) B.push(['*PLANTAS AVULSAS*', ...av.map(a => `${a.q} x ${a.p.nome} (${brl(a.p.preco * a.q)})`), `Subtotal: ${brl(av.reduce((x, a) => x + a.p.preco * a.q, 0))}`]);
   B.push(['*AMBIENTE*', `Luz: ${LUZ_NOME[E.luz]}${E.semLuz ? ', sem luz natural' : ''}`]);
   B.push(['*INSTALAÇÃO*', precoInst() ? `Sim, ${E.n} ${E.n > 1 ? 'vasos' : 'vaso'}: ${brl(precoInst())}` : 'Não incluída']);
-  B.push([`*TOTAL ESTIMADO: ${brl(t)}*`, '_Sem frete, kits e pintura, que a Upgreen confirma._']);
+  B.push([`*TOTAL ESTIMADO: ${brl(t)}*`, '_Sem frete e pintura, que a Upgreen confirma._']);
   return B.map(b => b.join('\n')).join('\n\n');
 }
 
@@ -253,13 +306,13 @@ $('#r-cor').insertAdjacentHTML('beforeend', ' <span id="cor-nome"></span>');
 $('#qtd-vasos').addEventListener('click', e => { const b = alvo(e, 'button'); if (!b) return; const n = +b.dataset.n, antes = E.n; E.tocado = true; E.n = n; if (!antes) E.modoPlanta = 'vasos'; E.ativo = n > antes ? n - 1 : Math.min(E.ativo, n - 1); pintar(); if (n > antes) cena.saltar(n - 1); });
 for (const id of ['#abas-vasos', '#abas-plantas']) $(id).addEventListener('click', e => { const b = alvo(e, '.aba'); if (!b) return; E.ativo = +b.dataset.slot; pintar(); cena.saltar(E.ativo); });
 function trocarVaso(id) { tocar(); const s = E.slots[E.ativo]; s.vaso = id; const v = VASOS[id]; if (s.planta && !cabe(PLANTAS[s.planta], v)) s.planta = null; if (s.planta) s.qtd = Math.min(s.qtd, 9); pintar(); }
-$('#familias').addEventListener('click', e => { const b = alvo(e, '.fam'); if (!b) return; const f = D.familias.find(x => x.id === b.dataset.fam), atual = VASOS[E.slots[E.ativo].vaso]; if (f.id === atual.fam.id && E.n) return; trocarVaso((f.itens.find(i => i.tam === atual.tam) || f.itens[Math.min(1, f.itens.length - 1)]).id); });
+$('#familias').addEventListener('click', e => { const b = alvo(e, '.fam'); if (!b) return; const f = D.familias.find(x => x.id === b.dataset.fam), atual = VASOS[E.slots[E.ativo].vaso]; if (f.id === atual.fam.id && E.n) return; trocarVaso((f.itens.find(i => i.tam === atual.tam && disp(i.id)) || f.itens.filter(i => disp(i.id))[Math.min(1, f.itens.filter(i => disp(i.id)).length - 1)]).id); });
 $('#tamanhos').addEventListener('click', e => { const b = alvo(e, '.chip'); if (b) trocarVaso(b.dataset.vaso); });
 $('#acab').addEventListener('click', e => { const b = alvo(e, 'button'); if (!b) return; tocar(); E.slots[E.ativo].acab = b.dataset.acab; pintar(); });
 $('#cores').addEventListener('click', e => { const b = alvo(e, '.amostra'); if (!b) return; tocar(); E.slots[E.ativo].cor = +b.dataset.cor; pintar(); });
 $('#fin').addEventListener('click', e => { const b = alvo(e, 'button'); if (!b) return; tocar(); E.slots[E.ativo].fin = b.dataset.fin; pintar(); });
 
-$('#luzes').addEventListener('click', e => { const b = alvo(e, '.luz'); if (!b) return; E.tocado = true; E.luz = b.dataset.luz; pintar(); });
+$('#luzes').addEventListener('click', e => { const b = alvo(e, '.luz'); if (!b) return; E.tocado = true; E.luz = b.dataset.luz; E.slots.forEach(ajustarForr); pintar(); });
 $('#sem-luz').addEventListener('click', () => { E.tocado = true; E.semLuz = !E.semLuz; pintar(); });
 $('#modo-planta').addEventListener('click', e => { const b = alvo(e, 'button'); if (!b) return; E.tocado = true; E.modoPlanta = b.dataset.modo; if (E.modoPlanta === 'vasos' && !E.n) { E.n = 1; E.ativo = 0; } pintar(); });
 $('#plantas-grade').addEventListener('click', e => {
@@ -274,19 +327,53 @@ $('#plantas-grade').addEventListener('click', e => {
 $('#sem-planta').addEventListener('click', () => { E.slots[E.ativo].planta = null; pintar(); });
 $('#mudas-menos').addEventListener('click', () => { const s = E.slots[E.ativo]; s.qtd = Math.max(1, s.qtd - 1); pintar(); });
 $('#mudas-mais').addEventListener('click', () => { const s = E.slots[E.ativo]; s.qtd = Math.min(9, s.qtd + 1); pintar(); });
-$('#sugerir').addEventListener('click', () => {
-  E.tocado = true; const usadas = new Set();
-  slotsOn().forEach(s => {
-    const v = VASOS[s.vaso], quer = v.a >= 70 ? 'G' : v.a >= 45 ? 'M' : 'P';
-    const c = D.plantas.filter(p => naLuz(p) && cabe(p, v)).sort((a, b) => (usadas.has(a.id) - usadas.has(b.id)) || ((a.porte !== quer) - (b.porte !== quer)) || (b.preco - a.preco));
-    if (c[0]) { s.planta = c[0].id; s.qtd = mudasPadrao(v); usadas.add(c[0].id); }
-  });
-  pintar(); cena.saltar();
-});
+/* sugestão: pergunta para qual vaso. Um vaso troca só a planta dele; "todos" monta o conjunto. Tocar de novo traz a próxima opção. */
+function candidatas(i, usadas) {
+  const v = VASOS[E.slots[i].vaso], quer = v.a >= 70 ? 'G' : v.a >= 45 ? 'M' : 'P';
+  return D.plantas.filter(p => disp(p.id) && ehAltura(p) && naLuz(p) && cabe(p, v)).sort((a, b) => (usadas.has(a.id) - usadas.has(b.id)) || ((a.porte !== quer) - (b.porte !== quer)) || (b.preco - a.preco));
+}
+function escolha(i, usadas, girar) {
+  const c = candidatas(i, usadas), livres = c.filter(p => !usadas.has(p.id)), base = livres.length ? livres : c; // só repete espécie quando acabam as opções
+  const k = girar ? base.findIndex(p => p.id === E.slots[i].planta) : -1;
+  return base.length ? base[(k + 1) % base.length].id : null;
+}
+function passada(girar) { const usadas = new Set(); return slotsOn().map((s, i) => { const id = escolha(i, usadas, girar); if (id) usadas.add(id); return id; }); }
+function aplicar(i, id) { const s = E.slots[i]; if (s.planta !== id) { s.planta = id; s.qtd = mudasPadrao(VASOS[s.vaso]); } }
+let sugAberta = false;
+function pintarSug() {
+  if (E.n < 2 || E.modoPlanta !== 'vasos') sugAberta = false;
+  $('#sug').hidden = !sugAberta; $('#sugerir').setAttribute('aria-expanded', String(sugAberta));
+  $$('#sug [data-sug]').forEach(b => { if (b.dataset.sug !== 'todos') b.hidden = +b.dataset.sug >= E.n; });
+}
+function sugerir(qual) {
+  E.tocado = true; sugAberta = false; let msg;
+  if (qual === 'todos') {
+    let ids = passada(false);
+    if (ids.every((id, i) => id === E.slots[i].planta)) ids = passada(true);
+    ids.forEach((id, i) => { if (id) aplicar(i, id); });
+    const sem = ids.filter(id => !id).length, com = ids.length - sem;
+    msg = !com ? `Nenhuma planta de altura do catálogo serve para ${LUZ_NOME[E.luz]} nesses vasos.`
+      : `Sugestão montada para ${com === 1 ? '1 vaso' : `os ${com} vasos`}${sem ? `, e ${sem === 1 ? '1 vaso ficou' : `${sem} vasos ficaram`} sem planta que sirva` : ''}. Toque de novo para ver outra combinação.`;
+  } else {
+    const i = +qual, outras = new Set(slotsOn().filter((s, k) => k !== i && s.planta).map(s => s.planta)), id = escolha(i, outras, true);
+    E.ativo = i; if (id) aplicar(i, id);
+    msg = id ? `Vaso ${i + 1}: ${PLANTAS[id].nome}.${E.n > 1 ? ' Os outros vasos ficaram como estavam.' : ''} Toque de novo para ver outra opção.` : `Nenhuma planta de altura do catálogo serve para ${LUZ_NOME[E.luz]} no vaso ${i + 1}.`;
+  }
+  texto('#sug-res-txt', msg); $('#sug-res').hidden = false;
+  pintar(); if (qual === 'todos') cena.saltar(); else cena.saltar(+qual);
+}
+$('#sugerir').addEventListener('click', () => { if (E.n < 2) return sugerir('0'); sugAberta = !sugAberta; if (sugAberta) $('#sug-res').hidden = true; pintarSug(); });
+$('#sug').addEventListener('click', e => { const b = alvo(e, '[data-sug]'); if (b) sugerir(b.dataset.sug); });
 
 $('#estrato').addEventListener('click', e => { const b = alvo(e, '.camada'); if (!b) return; camSel = camSel === b.dataset.cam ? null : b.dataset.cam; cena.setCamada(camSel); pintarKit(); });
-$('#kit-linhas').addEventListener('click', e => { const b = alvo(e, '.troca'); if (!b) return; const i = +b.closest('.kit-linha').dataset.slot; E.tocado = true; E.slots[i].kit = !E.slots[i].kit; E.ativo = i; pintar(); cena.reiniciarKit(); });
-$('#kit-todos').addEventListener('click', () => { E.tocado = true; slotsOn().forEach(s => { s.kit = true; }); pintar(); cena.reiniciarKit(); });
+$('#kit-linhas').addEventListener('click', e => {
+  const l = alvo(e, '.kit-linha'); if (!l) return; const i = +l.dataset.slot, s = E.slots[i];
+  if (alvo(e, '.troca')) { E.tocado = true; s.kit = s.kit ? false : 'c'; E.ativo = i; pintar(); cena.reiniciarKit(); }
+  else if (alvo(e, '.kit-sel') && i !== E.ativo) { E.ativo = i; pintar(); cena.reiniciarKit(); }
+});
+$('#kit-tipo').addEventListener('click', e => { const b = alvo(e, 'button'); if (!b || b.disabled) return; const s = E.slots[E.ativo]; if (s.kit === b.dataset.kit) return; E.tocado = true; s.kit = b.dataset.kit; ajustarForr(s); pintar(); });
+$('#forr-grade').addEventListener('click', e => { const b = alvo(e, '.forr'); if (!b) return; E.tocado = true; E.slots[E.ativo].forr = b.dataset.id; pintar(); });
+$('#kit-todos').addEventListener('click', () => { E.tocado = true; slotsOn().forEach(s => { if (!s.kit) s.kit = 'c'; }); pintar(); cena.reiniciarKit(); });
 $('#kit-nenhum').addEventListener('click', () => { slotsOn().forEach(s => { s.kit = false; }); pintar(); });
 $('#inst').addEventListener('click', () => { if (!E.n) return; E.tocado = true; E.instalacao = !E.instalacao; pintar(); if (E.instalacao) cena.saltar(); });
 
